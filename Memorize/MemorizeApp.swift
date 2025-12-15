@@ -8,6 +8,7 @@
 import SwiftUI
 
 @main
+//TODO: protocol App; Scene; WindowGroup
 struct MemorizeApp: App {
     @StateObject var game = EmojiMemoryGame()
     
