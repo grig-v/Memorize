@@ -21,51 +21,52 @@ struct MemoryGame<CardContent> where CardContent: Equatable {
         }
     }
     
-//    TODO: newValue
     var indexOfTheOneAndOnlyFaceUpCard: Int? {
-        get { cards.indices.filter { cards[$0].isFaceUp }.only }
-        set { cards.indices.forEach { cards[$0].isFaceUp = (newValue == $0) } }
+        get { cards.indices.filter { cards[$0].isFaceUp }.only } // Возвращает индекс единственной открытой карты. Если несколько карт открыты - nil
+        set { cards.indices.forEach { cards[$0].isFaceUp = (newValue == $0) } } // закрыть все карты, кроме той, что мы выбрали
     }
     
     mutating func choose(_ card: Card) {
         if let chosenIndex = cards.firstIndex(where: { $0.id == card.id }) {
-            // Нашли индекс выбранной карты
+            // Нашли индекс последней выбранной карты
             if !cards[chosenIndex].isFaceUp && !cards[chosenIndex].isMatched {
                 // Карта закрыта и ещё не угадана → можно её открыть
-
-                if let potentialMatchIndex = indexOfTheOneAndOnlyFaceUpCard {
+                // Иначе игнорируем (нельзя переоткрывать открытую или трогать угаданную).
+                
+                if let potentialMatchIndex = indexOfTheOneAndOnlyFaceUpCard { print(potentialMatchIndex)
                     // Есть уже одна открытая карта → это вторая попытка
+                    
                     if cards[chosenIndex].content == cards[potentialMatchIndex].content {
                         // Совпадение!
                         cards[chosenIndex].isMatched = true
                         cards[potentialMatchIndex].isMatched = true
                     }
-                    // Если не совпало — ничего не делаем здесь, обе останутся открытыми
-                    // (закроем их позже, если нужно — в UI или в другой логике)
+                    // Обе карты останутся открытыми
                 } else {
-                    // Это первая открытая карта → запоминаем её
                     indexOfTheOneAndOnlyFaceUpCard = chosenIndex
+                        // Если не совпало - выбираем следующую карту
+                        // Передаём chosenIndex в setter indexOfTheOneAndOnlyFaceUpCard. Оставляем только одну открытую карту, остальные закрываем
                 }
-
-                // В любом случае — открываем выбранную карту
                 cards[chosenIndex].isFaceUp = true
+                // В любом случае — открываем выбранную карту
+                print(cards[chosenIndex])
             }
         }
     }
     
     mutating func shuffle() {
         cards.shuffle()
-        print(cards)
+//        print(cards)
     }
     
     struct Card: CustomDebugStringConvertible, Equatable, Identifiable {
         
-        var isFaceUp = false
+        var isFaceUp = true
         var isMatched = false
         let content: CardContent
         
         var debugDescription: String {
-            return "\(id): \(content) \(isFaceUp ? "up" : "down") \(isMatched ? "matched" : "")"
+            return "\(id)\(content) \(isFaceUp ? "up" : "down") \(isMatched ? "matched" : "no_matched")"
         }
         var id: String
     }
